@@ -1,0 +1,160 @@
+MacBook Pro User Manual
+=======================
+
+Product Overview
+----------------
+The MacBook Pro is Apple's flagship professional laptop, designed for creative professionals, developers, and power users who demand exceptional performance.
+
+Display Specifications
+---------------------
+14-inch Model:
+- 14.2-inch Liquid Retina XDR display
+- 3024-by-1964 native resolution at 254 pixels per inch
+- 1,000,000:1 contrast ratio
+- XDR brightness: 1000 nits sustained, 1600 nits peak (HDR content)
+- ProMotion technology with adaptive refresh rates up to 120Hz
+- Wide color (P3)
+
+16-inch Model:
+- 16.2-inch Liquid Retina XDR display
+- 3456-by-2234 native resolution at 254 pixels per inch
+- Same brightness and contrast specifications as 14-inch
+- ProMotion technology up to 120Hz
+
+Processor Options
+-----------------
+M5 Chip (14-inch base model):
+- 10-core CPU (4 performance cores, 6 efficiency cores)
+- 10-core GPU
+- 16-core Neural Engine
+- 16GB unified memory
+- Up to 120GB/s memory bandwidth
+
+M4 Pro Chip:
+- 12-core or 14-core CPU options
+- Up to 20-core GPU
+- 16-core Neural Engine
+- Up to 48GB unified memory
+- 273GB/s memory bandwidth
+
+M4 Max Chip:
+- Up to 16-core CPU
+- Up to 40-core GPU
+- 16-core Neural Engine
+- Up to 128GB unified memory
+- 546GB/s memory bandwidth
+
+Memory and Storage
+------------------
+- Memory: 16GB to 128GB unified memory (depending on chip configuration)
+- Storage: 512GB to 8TB SSD options
+- All models feature ultra-fast SSD storage
+
+Connectivity
+------------
+Ports (M4 Pro/Max models):
+- Three Thunderbolt 5 ports (up to 120Gb/s)
+- MagSafe 3 charging port
+- SDXC card slot
+- HDMI port (supports 4K and 8K displays)
+- 3.5mm headphone jack with advanced support for high-impedance headphones
+
+Wireless:
+- Wi-Fi 6E (802.11ax)
+- Bluetooth 5.3
+
+Battery Life
+------------
+14-inch Model (M5):
+- Up to 24 hours video playback
+- Up to 16 hours wireless web browsing
+- 70-watt-hour lithium-polymer battery
+
+16-inch Model (M4 Pro):
+- Up to 24 hours video playback
+- Up to 18 hours wireless web browsing
+- 100-watt-hour lithium-polymer battery
+
+Fast charging: Charge up to 50% in 30 minutes with 96W USB-C Power Adapter
+
+Dimensions and Weight
+---------------------
+14-inch MacBook Pro:
+- Height: 0.61 inches (1.55 cm)
+- Width: 12.31 inches (31.26 cm)
+- Depth: 8.71 inches (22.12 cm)
+- Weight: 3.4 to 3.6 lbs (1.55 to 1.63 kg) depending on configuration
+
+16-inch MacBook Pro:
+- Height: 0.66 inches (1.68 cm)
+- Width: 14.01 inches (35.57 cm)
+- Depth: 9.77 inches (24.81 cm)
+- Weight: 4.7 lbs (2.13 kg)
+
+Operating System
+----------------
+Ships with macOS Sequoia. Features include:
+- Advanced window management
+- Continuity features with iPhone and iPad
+- Built-in productivity apps (Pages, Numbers, Keynote)
+- Professional apps available (Final Cut Pro, Logic Pro)
+
+Keyboard and Trackpad
+---------------------
+- Magic Keyboard with Touch ID
+- Backlit keys with ambient light sensor
+- Full-height function key row
+- Force Touch trackpad
+- Support for Multi-Touch gestures and pressure sensitivity
+
+Camera and Audio
+----------------
+Camera:
+- 1080p FaceTime HD camera
+- Advanced image signal processor for better low-light performance
+
+Audio:
+- High-fidelity six-speaker sound system with force-cancelling woofers
+- Wide stereo sound
+- Support for Spatial Audio with dynamic head tracking (with AirPods)
+- Studio-quality three-mic array with high signal-to-noise ratio
+- 3.5mm headphone jack with advanced support for high-impedance headphones
+
+Security
+--------
+- Touch ID for secure authentication and Apple Pay
+- Apple T2 Security Chip for encrypted storage and secure boot
+- Hardware-verified secure boot
+- Hardware security
+
+Environmental Features
+---------------------
+- 100% recycled aluminum in the enclosure
+- 100% recycled rare earth elements in magnets
+- Energy Star certified
+- Free of harmful substances like beryllium, brominated flame retardants, PVC, and phthalates
+
+Getting Started
+---------------
+1. Press the power button to turn on your MacBook Pro
+2. Follow the Setup Assistant to configure your Mac
+3. Sign in with your Apple ID to access iCloud, App Store, and other services
+4. Use Touch ID to set up fingerprint authentication
+5. Customize your settings in System Settings
+
+Tips for Best Performance
+--------------------------
+- Keep macOS updated to the latest version
+- Close unused applications to maximize battery life
+- Use Activity Monitor to check system performance
+- Enable automatic graphics switching for better battery life
+- Use Time Machine for regular backups
+- Clean your screen with a soft, lint-free cloth
+
+Support and Warranty
+--------------------
+- One-year limited warranty
+- 90 days of complimentary technical support
+- AppleCare+ available for extended coverage
+- Visit support.apple.com for online resources
+- Contact Apple Support via phone, chat, or in-person at Apple Store

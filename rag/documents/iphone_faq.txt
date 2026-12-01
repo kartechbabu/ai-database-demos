@@ -1,0 +1,270 @@
+iPhone Frequently Asked Questions (FAQ)
+========================================
+
+General Questions
+-----------------
+
+Q: What iPhone models are currently available?
+A: As of 2025, Apple offers the iPhone 17 Pro, iPhone 17, iPhone Air (thinnest ever), iPhone 16, and iPhone 16e. Older models like iPhone 15 and iPhone 14 may still be available from select retailers.
+
+Q: What's the difference between iPhone Pro and regular iPhone?
+A: iPhone Pro models feature:
+- Advanced Pro camera system with more lenses
+- ProMotion display with 120Hz refresh rate
+- Premium titanium design
+- More powerful A-series Pro chip
+- ProRes video recording
+- Always-On display
+- Longer battery life
+
+Q: How long do iPhones typically last?
+A: With proper care, iPhones typically last 4-6 years. Apple provides iOS updates for approximately 5-7 years after release, ensuring security and new features for older devices.
+
+Q: Are iPhones waterproof?
+A: Modern iPhones are water-resistant, not waterproof. Most recent models have IP68 rating, meaning they can withstand submersion in up to 6 meters of water for 30 minutes. However, water damage is not covered under warranty.
+
+Camera and Photography
+----------------------
+
+Q: How many cameras does the iPhone Pro have?
+A: iPhone Pro models typically feature a triple-camera system:
+- Main wide camera (48MP or higher)
+- Ultra-wide camera
+- Telephoto camera with optical zoom
+Plus a front-facing TrueDepth camera for selfies and Face ID.
+
+Q: What is Night mode and when does it activate?
+A: Night mode automatically activates in low-light conditions to capture brighter, more detailed photos. The iPhone uses computational photography to combine multiple exposures. You can see the Night mode icon (moon symbol) when it's active, and manually adjust the exposure time.
+
+Q: Can I shoot professional-quality video on iPhone?
+A: Yes! iPhone Pro models support:
+- 4K video recording at up to 60fps
+- ProRes video (on Pro models)
+- Cinematic mode for shallow depth of field
+- Action mode for stabilized video
+- Dolby Vision HDR recording
+Many professional filmmakers use iPhones for commercial projects.
+
+Q: What is Portrait mode?
+A: Portrait mode uses the camera system and computational photography to create photos with a blurred background (bokeh effect), making the subject stand out. You can adjust the depth effect before and after taking the photo.
+
+Q: How do I use Live Photos?
+A: Live Photos capture 1.5 seconds of motion and sound before and after you press the shutter. To view, press and hold the photo. You can also create Loop, Bounce, or Long Exposure effects from Live Photos in the Photos app.
+
+Battery and Charging
+--------------------
+
+Q: How long does iPhone battery last?
+A: Battery life varies by model and usage:
+- iPhone Pro models: Up to 29 hours video playback
+- Standard iPhone models: Up to 20-26 hours video playback
+- Actual usage depends on settings, network conditions, and app usage
+
+Q: Does iPhone support fast charging?
+A: Yes! With a 20W or higher USB-C power adapter, you can charge up to 50% in about 30 minutes. iPhone Pro models may support even faster charging speeds.
+
+Q: Can I charge iPhone wirelessly?
+A: Yes, all recent iPhones support wireless charging using Qi-compatible chargers. iPhone 12 and later also support MagSafe wireless charging up to 15W.
+
+Q: How do I preserve battery health?
+A: Tips for battery longevity:
+- Avoid extreme temperatures (especially heat)
+- Use optimized battery charging (Settings > Battery)
+- Keep iOS updated
+- Avoid draining to 0% regularly
+- Remove cases during charging if phone gets hot
+- Use original or certified charging accessories
+
+Q: When should I replace my iPhone battery?
+A: Consider battery replacement when battery health drops below 80% (check in Settings > Battery > Battery Health). Apple offers battery replacement service for a fee.
+
+Face ID and Security
+--------------------
+
+Q: How secure is Face ID?
+A: Face ID is extremely secure with a 1 in 1,000,000 chance of another person unlocking your phone. It uses advanced 3D depth mapping and is stored securely in the Secure Enclave, never uploaded to iCloud or Apple servers.
+
+Q: Can Face ID work with masks or sunglasses?
+A: With iOS 15.4+, Face ID can recognize you while wearing a mask (requires iPhone 12 or later). It can also work with most sunglasses, though very dark or reflective lenses may interfere.
+
+Q: What if Face ID isn't working?
+A: Troubleshooting steps:
+- Make sure nothing is covering the TrueDepth camera
+- Clean the camera area
+- Look directly at your iPhone
+- Ensure good lighting
+- Remove any screen protectors covering the camera
+- Reset Face ID in Settings if issues persist
+
+Storage and iCloud
+------------------
+
+Q: How much storage do I need?
+A: Storage recommendations:
+- 128GB: Light users (photos, apps, basic usage)
+- 256GB: Average users (more photos, videos, apps)
+- 512GB: Heavy users (lots of videos, large app libraries)
+- 1TB+: Pro users (ProRes video, extensive photo libraries)
+
+Q: What's the difference between iPhone storage and iCloud storage?
+A: iPhone storage is the physical storage on your device. iCloud storage is cloud-based and can be upgraded separately. iCloud stores backups, photos (with iCloud Photos), and documents but doesn't increase your iPhone's local storage.
+
+Q: Can I expand iPhone storage?
+A: No, iPhone storage cannot be expanded. Choose your storage capacity carefully when purchasing. You can use iCloud storage to offload photos and files.
+
+Q: How do I free up iPhone storage?
+A: Ways to free up space:
+- Delete unused apps
+- Clear Safari cache and data
+- Remove old messages and attachments
+- Optimize photo storage (use iCloud Photos)
+- Delete downloaded music/videos
+- Review "iPhone Storage" in Settings for recommendations
+
+Connectivity and Features
+-------------------------
+
+Q: Does iPhone support 5G?
+A: iPhone 12 and later models support 5G connectivity. Speed and availability depend on your carrier and location.
+
+Q: Can I use two phone numbers on one iPhone?
+A: Yes! Using Dual SIM (one physical SIM + eSIM, or dual eSIM on iPhone 14+), you can have two phone numbers. This is useful for separating work and personal lines or using local SIMs while traveling.
+
+Q: What is MagSafe?
+A: MagSafe is a magnetic attachment system on iPhone 12 and later. It enables:
+- Aligned wireless charging up to 15W
+- Magnetic accessories (wallets, battery packs, mounts)
+- Faster, more efficient wireless charging
+
+Q: Does iPhone work with Android devices?
+A: While designed to work best within the Apple ecosystem, iPhones can:
+- Send SMS/MMS to any phone
+- Use cross-platform apps (WhatsApp, Telegram)
+- Share via email or cloud services
+- Connect to non-Apple Bluetooth devices
+However, features like iMessage, AirDrop, and Continuity only work with Apple devices.
+
+Updates and Software
+--------------------
+
+Q: How do I update to the latest iOS?
+A: Go to Settings > General > Software Update. Connect to Wi-Fi and ensure your battery is charged (or plug in). Updates can also install automatically overnight if enabled.
+
+Q: Can I downgrade to an older iOS version?
+A: Generally no. Apple stops signing older iOS versions shortly after new releases. It's recommended to stay on the latest iOS for security and features.
+
+Q: How long will my iPhone receive updates?
+A: Apple typically provides iOS updates for 5-7 years after a device's release. For example, the iPhone XS from 2018 received iOS 17 in 2023.
+
+Trade-In and Purchasing
+-----------------------
+
+Q: Does Apple accept trade-ins?
+A: Yes! Apple Trade In accepts old iPhones, iPads, Macs, and Apple Watches. You receive credit toward a new purchase or an Apple Gift Card. Value depends on model, age, and condition.
+
+Q: What is AppleCare+?
+A: AppleCare+ is extended warranty coverage that includes:
+- Extended warranty (2-3 years)
+- Priority technical support
+- Accidental damage coverage (up to 2 incidents per year with service fee)
+- Express Replacement Service
+- Battery replacement if health drops below 80%
+
+Q: Can I buy an iPhone without a carrier?
+A: Yes, you can purchase unlocked iPhones directly from Apple. These work with any compatible carrier and are not locked to a specific network.
+
+Q: What payment options does Apple offer?
+A: Apple offers:
+- Apple Card Monthly Installments (0% APR)
+- Carrier financing through major carriers
+- Full payment (credit/debit card)
+- Apple Gift Cards
+- Trade-in credit
+
+Troubleshooting
+---------------
+
+Q: My iPhone is frozen. What should I do?
+A: Force restart by:
+- iPhone 8 or later: Press and release volume up, press and release volume down, then press and hold side button until Apple logo appears
+- iPhone 7: Press and hold volume down and side button together
+- iPhone 6s or earlier: Press and hold home and top (or side) button together
+
+Q: Why is my iPhone battery draining quickly?
+A: Common causes:
+- Background app refresh
+- Location services always on
+- Push email
+- Poor cellular signal
+- Extreme temperatures
+- Old battery (check Battery Health)
+Check Settings > Battery to see which apps use most power.
+
+Q: How do I backup my iPhone?
+A: Two methods:
+1. iCloud Backup: Settings > [Your Name] > iCloud > iCloud Backup > Back Up Now (requires Wi-Fi)
+2. Computer Backup: Connect to Mac/PC and use Finder (Mac) or iTunes (PC)
+
+Q: My iPhone won't turn on. What should I do?
+A: Troubleshooting steps:
+1. Charge for at least 30 minutes with original cable
+2. Try force restart
+3. Check charging cable and adapter
+4. Try different power outlet
+5. Contact Apple Support if still unresponsive
+
+Accessories
+-----------
+
+Q: What accessories come with iPhone?
+A: Recent iPhones include:
+- USB-C to Lightning (or USB-C to USB-C) cable
+- Documentation
+- SIM ejector tool
+Power adapter sold separately.
+
+Q: What's the best way to protect my iPhone?
+A: Recommended protection:
+- Screen protector (tempered glass)
+- Quality case (Apple or certified third-party)
+- AppleCare+ for comprehensive coverage
+- Be mindful of drops and water exposure
+
+Q: Are third-party accessories safe?
+A: Look for MFi (Made for iPhone) certification for cables and chargers. MFi accessories are tested and certified by Apple for safety and compatibility.
+
+Sustainability and Environment
+-------------------------------
+
+Q: How environmentally friendly are iPhones?
+A: Apple's environmental initiatives:
+- Carbon neutral for corporate operations
+- Recycled materials in iPhone (aluminum, rare earth elements)
+- Energy-efficient design
+- Trade-in and recycling programs
+- Reduced packaging
+- Goal: Carbon neutral products by 2030
+
+Q: Can I recycle my old iPhone?
+A: Yes! Apple offers free recycling for all products. Trade in for credit or recycle responsibly through Apple's recycling program. Many materials are recovered and reused.
+
+Contact and Support
+-------------------
+
+Q: How do I contact Apple Support?
+A: Multiple options:
+- Apple Support app
+- support.apple.com
+- Call 1-800-MY-APPLE (1-800-692-7753)
+- Visit Apple Store Genius Bar (make appointment)
+- Social media (Twitter: @AppleSupport)
+
+Q: Where can I get my iPhone repaired?
+A: Authorized repair options:
+- Apple Store Genius Bar
+- Apple Authorized Service Providers
+- Mail-in repair service
+- Express Replacement (with AppleCare+)
+
+Q: Is my warranty international?
+A: Apple's limited warranty is valid worldwide, but service and support options vary by country. Check apple.com/support for country-specific information.

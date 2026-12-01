@@ -1,0 +1,10 @@
+# A calm theme for the class demos (Streamlit reads this when started from this folder).
+[theme]
+base = "light"
+primaryColor = "#354CA1"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5FA"
+textColor = "#1F2430"
+
+[client]
+toolbarMode = "minimal"
