@@ -4,17 +4,23 @@ Run (from this folder, so the theme in .streamlit/ is used):
     cd code/sql-chat && streamlit run app.py
 Database: techmart (set DB_NAME in .env), as the read-only class account.
 """
+import logging
 import os
+import threading
 from datetime import date
 
+import mysql.connector
 import pandas as pd
 import streamlit as st
 
-from common import ask_claude, connect, extract_sql
+from common import (MAX_QUESTION_CHARS, ask_claude, check_key, check_question, connect,
+                    describe_db_error, extract_sql)
 import code_tab
 from diagrams import erd_dot, pipeline_dot
 from examples import GROUPS
-from sql_check import check_sql
+from sql_check import SYSTEM_DATABASES, check_sql
+
+log = logging.getLogger("sql_chat")
 
 st.set_page_config(page_title="Ask the database", page_icon="🗄️", layout="wide")
 # Show the SQL box in a code font, so indentation lines up.
@@ -24,32 +30,91 @@ st.markdown(
 )
 
 
+# At most four queries at once for everyone using this app; the rest wait up to 10 seconds.
+QUERY_SLOTS = threading.BoundedSemaphore(4)
+
+
+class Busy(Exception):
+    """Too many queries are running right now."""
+
+
 def run_query(sql, limit=500):
-    """Run one SELECT on the read-only connection; return a DataFrame."""
-    conn = connect()
-    cur = conn.cursor()
-    cur.execute(sql)
-    rows = cur.fetchmany(limit)  # never pull more than `limit` rows into the page
-    columns = [d[0] for d in cur.description]
-    conn.close()
-    return pd.DataFrame(rows, columns=columns)
+    """Run one SELECT on a fresh read-only connection; return a DataFrame.
+
+    It refuses anything check_sql() refuses, so no path in the app can skip the check.
+    The connection is closed even when the query fails.
+    """
+    ok, message, cleaned = check_sql(sql)
+    if not ok:
+        raise ValueError(message)
+    if not QUERY_SLOTS.acquire(timeout=10):
+        raise Busy()
+    conn = None
+    try:
+        conn = connect()
+        cur = conn.cursor()
+        cur.execute(cleaned)
+        rows = cur.fetchmany(limit)  # never pull more than `limit` rows into the page
+        columns = [d[0] for d in cur.description]
+        return pd.DataFrame(rows, columns=columns)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass  # already closed, for example after a timeout
+        QUERY_SLOTS.release()
+
+
+def query_problem(err):
+    """A sentence for the page about a query that could not run."""
+    if isinstance(err, ValueError):
+        return f"Not run. {err}"
+    if isinstance(err, Busy):
+        return "Many people are running queries right now. Try again in a few seconds."
+    if isinstance(err, mysql.connector.Error):
+        return describe_db_error(err)
+    log.warning("Query failed: %r", err)
+    return "The query could not run just now. Try again in a moment."
+
+
+def show_result(sql):
+    """Run a query and show its rows, or a short message if it fails. Returns True if it ran."""
+    try:
+        result = run_query(sql)
+    except Exception as err:
+        st.error(query_problem(err))
+        return False
+    st.dataframe(result, hide_index=True)
+    st.caption(f"{len(result)} row(s) shown (at most 500).")
+    return True
+
+
+def check_and_show(sql):
+    """Safety layer 2, then layer 3: check the SQL; run it only if the check passes."""
+    ok, message, cleaned = check_sql(sql, OTHER_DATABASES)
+    if not ok:
+        st.error(f"Not run. {message}")
+        return False
+    st.success(message)
+    return show_result(cleaned)
 
 
 def key_box():
-    """An optional box for a student's own Anthropic API key. Returns the key or None.
+    """An optional box for a student's own Anthropic API key. Returns (key or None, problem or None).
 
     The key lives only in this browser session (st.session_state): it is not saved,
-    logged or shared with other users of the app.
+    logged or shared with other users of the app. A malformed key is refused (nothing
+    is sent) instead of silently falling back to the class key.
     """
     with st.expander("🔑 Use your own Anthropic API key (optional)"):
         st.text_input("API key", type="password", key="user_api_key", placeholder="sk-ant-...",
                       help="Leave empty to use the class key. Yours is kept only for this browser session.")
         st.caption("Get a key at console.anthropic.com → API Keys. Each question costs about one or two cents.")
-    key = st.session_state.get("user_api_key", "").strip()
-    if key and not key.startswith("sk-ant-"):
-        st.warning("That does not look like an Anthropic key (they start with sk-ant-). Using the class key.")
-        return None
-    return key or None
+    key, problem = check_key(st.session_state.get("user_api_key", ""))
+    if problem:
+        st.error(f"{problem} Nothing is sent to Claude until you fix it or clear the box.")
+    return key, problem
 
 
 @st.cache_data
@@ -68,15 +133,35 @@ def load_schema():
         "FROM information_schema.key_column_usage "
         "WHERE table_schema = DATABASE() AND referenced_table_name IS NOT NULL"
     )
-    return tables, list(links.itertuples(index=False, name=None))
+    # The other databases this account can see: generated queries may not reach into them.
+    others = run_query(
+        "SELECT schema_name FROM information_schema.schemata WHERE schema_name <> DATABASE()"
+    )
+    return tables, list(links.itertuples(index=False, name=None)), list(others.iloc[:, 0])
 
 
-@st.cache_data
+@st.cache_data(show_spinner=False)
 def cached_query(sql):
-    return run_query(sql)
+    return run_query(sql)  # a failure raises, and is not cached
 
 
-tables, links = load_schema()
+def safe_table(sql, **options):
+    """Show the (cached) result of one of the app's own queries, or a short message."""
+    try:
+        st.dataframe(cached_query(sql), hide_index=True, **options)
+    except Exception as err:
+        st.error(query_problem(err))
+
+
+# Read the schema once. If the database cannot be reached, say so and stop this run
+# (the details go to the terminal, never the server address to the page).
+try:
+    tables, links, other_dbs = load_schema()
+except Exception as err:
+    st.title("Ask the database")
+    st.error(query_problem(err))
+    st.stop()
+OTHER_DATABASES = tuple(other_dbs) + SYSTEM_DATABASES
 
 # The schema as plain text: this, not the data, is what Claude receives.
 schema_text = "\n".join(
@@ -147,7 +232,7 @@ ORDER BY avg_rating DESC, review_count DESC""",
 st.title("Ask the database")
 st.caption(f"Database **{os.environ['DB_NAME']}** · read-only account · "
            "Claude writes the SQL, you check it before it runs.")
-API_KEY = key_box()
+API_KEY, KEY_PROBLEM = key_box()
 
 ask_tab, why_tab, db_tab, how_tab, code_tab_ = st.tabs(
     ["💬 Ask the database", "💡 Why natural language?", "🗂️ The database (ERD)", "⚙️ How it works",
@@ -164,12 +249,16 @@ with ask_tab:
                 "Your question",
                 placeholder="Which companies are located on the East Coast?",
                 label_visibility="collapsed",
+                max_chars=MAX_QUESTION_CHARS,
             )
-            if st.button("Write the SQL", type="primary") and question.strip():
-                with st.spinner("Claude is writing a query..."):
-                    reply = ask_claude(SYSTEM, question, api_key=API_KEY)
-                sql = extract_sql(reply)
-                if sql is None:  # no query: Claude says the data cannot answer this
+            if st.button("Write the SQL", type="primary"):
+                problem = KEY_PROBLEM or check_question(question)
+                if not problem:
+                    with st.spinner("Claude is writing a query..."):
+                        reply, problem = ask_claude(SYSTEM, question, api_key=API_KEY)
+                if problem:
+                    st.error(problem)
+                elif (sql := extract_sql(reply)) is None:  # no query: the data cannot answer this
                     st.session_state.pop("sql", None)
                     st.warning(f"**Claude wrote no query:** {reply}")
                 else:
@@ -189,17 +278,7 @@ with ask_tab:
             with st.container(border=True):
                 st.subheader("3 · Check and run")
                 if st.button("Check and run", type="primary"):
-                    ok, message, cleaned = check_sql(st.session_state["sql"])
-                    if not ok:
-                        st.error(f"Not run. {message}")
-                    else:
-                        st.success(message)
-                        try:
-                            result = run_query(cleaned)
-                            st.dataframe(result, hide_index=True)
-                            st.caption(f"{len(result)} row(s) shown (at most 500).")
-                        except Exception as err:  # MySQL's own error is the most useful message
-                            st.error(f"MySQL refused the query: {err}")
+                    check_and_show(st.session_state["sql"])
 
 # ----------------------------------------------------------------- Why natural language?
 with why_tab:
@@ -234,26 +313,30 @@ with why_tab:
                     st.code(ex["sql"], language="sql")
                 b1, b2 = st.columns(2)
                 with b1.expander("Result of this query"):
-                    st.dataframe(cached_query(ex["sql"]), hide_index=True)
-                if b2.button("Ask Claude live", key=f"live-{g}-{e}"):
-                    with st.spinner("Claude is writing a query..."):
-                        reply = ask_claude(SYSTEM, ex["question"], api_key=API_KEY)
-                    live_sql = extract_sql(reply)
-                    if live_sql is None:  # no query: Claude says the data cannot answer this
+                    safe_table(ex["sql"])
+                live = f"live-{g}-{e}"
+                if b2.button("Ask Claude live", key=live):
+                    if KEY_PROBLEM:
+                        st.session_state[f"{live}-reply"] = (None, KEY_PROBLEM)
+                    else:
+                        with st.spinner("Claude is writing a query..."):
+                            st.session_state[f"{live}-reply"] = ask_claude(SYSTEM, ex["question"],
+                                                                           api_key=API_KEY)
+                # Claude's answer is kept for this session, so the run button below can use it.
+                if f"{live}-reply" in st.session_state:
+                    reply, problem = st.session_state[f"{live}-reply"]
+                    if problem:
+                        st.error(problem)
+                    elif (live_sql := extract_sql(reply)) is None:  # the data cannot answer this
                         st.warning(f"**Claude wrote no query:** {reply}")
                     else:
-                        st.markdown("**Claude's query, written just now:**")
+                        st.markdown("**Claude's query, written just now (not run yet):**")
                         st.code(live_sql, language="sql")
                         st.caption(reply.split("```")[-1].strip())
-                        ok, message, cleaned = check_sql(live_sql)
-                        if ok:
-                            try:
-                                st.dataframe(run_query(cleaned), hide_index=True)
+                        st.caption("Read it first. Nothing runs until you press the button.")
+                        if st.button("Check and run Claude's query", key=f"{live}-run"):
+                            if check_and_show(live_sql):
                                 st.caption("Compare with the query above: same rows? Same definition?")
-                            except Exception as err:
-                                st.error(f"MySQL refused the query: {err}")
-                        else:
-                            st.warning(f"Not run. {message}")
 
 # ----------------------------------------------------------------- The database
 with db_tab:
@@ -266,19 +349,22 @@ with db_tab:
     left, right = st.columns([1, 2], gap="large")
     with left:
         st.subheader("Tables")
-        counts = pd.DataFrame(
-            [(t, int(cached_query(f"SELECT COUNT(*) AS n FROM `{t}`")["n"][0]), len(cols))
-             for t, cols in tables.items()],
-            columns=["table", "rows", "columns"],
-        )
-        st.dataframe(counts, hide_index=True)
+        try:
+            counts = pd.DataFrame(
+                [(t, int(cached_query(f"SELECT COUNT(*) AS n FROM `{t}`")["n"][0]), len(cols))
+                 for t, cols in tables.items()],
+                columns=["table", "rows", "columns"],
+            )
+            st.dataframe(counts, hide_index=True)
+        except Exception as err:
+            st.error(query_problem(err))
         def one(name):  # companies -> company, products -> product
             return name[:-3] + "y" if name.endswith("ies") else name.rstrip("s")
         st.markdown("**Relationships**\n" + "\n".join(f"- one {one(rt)} has many {t}" for t, _, rt, _ in links))
     with right:
         st.subheader("A look at the data")
         table = st.selectbox("Table", list(tables))
-        st.dataframe(cached_query(f"SELECT * FROM `{table}` LIMIT 5"), hide_index=True)
+        safe_table(f"SELECT * FROM `{table}` LIMIT 5")
         st.caption("Claude never sees these rows, only the table and column names. "
                    "That is why it can write a correct query for data it has never seen, "
                    "and also why it can misread what a column means.")
@@ -309,8 +395,8 @@ with how_tab:
                 mapping = pd.DataFrame(ex["map"], columns=["In the question", "In the SQL"])
                 st.dataframe(mapping, hide_index=True)
             with st.expander("Result"):
-                st.dataframe(cached_query(ex["sql"]), hide_index=True)
+                safe_table(ex["sql"])
 
 # ----------------------------------------------------------------- The code
 with code_tab_:
-    code_tab.render(SYSTEM, run_query, API_KEY)
+    code_tab.render(SYSTEM, check_and_show, API_KEY, KEY_PROBLEM)

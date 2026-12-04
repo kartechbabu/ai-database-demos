@@ -1,5 +1,5 @@
 streamlit>=1.50
 anthropic>=1.15
-mysql-connector-python>=9.0
+mysql-connector-python>=26.7  # read_timeout and client_flags as used in connect()
 python-dotenv>=1.0
 pandas>=2.2

@@ -12,35 +12,49 @@ import pandas as pd
 import streamlit as st
 
 import code_tab
+from common import MAX_QUESTION_CHARS, check_key, check_question
 from diagrams import answering_dot, indexing_dot
 from examples import GROUPS
 from rag_core import (EMBED_MODEL, HERE, SYSTEM_PLAIN, SYSTEM_RAG, all_chunks, answer_with_rag,
-                      answer_without_rag, build_prompt, check_citations, load_collection, map_2d,
-                      retrieve)
+                      answer_without_rag, build_prompt, check_citations, index_version, load_collection,
+                      map_2d, retrieve)
 
 st.set_page_config(page_title="Ask the product guides", page_icon="📚", layout="wide")
 
 
 def key_box():
-    """An optional box for a student's own Anthropic API key. Returns the key or None.
+    """An optional box for a student's own Anthropic API key. Returns (key or None, problem or None).
 
     The key lives only in this browser session (st.session_state): it is not saved,
-    logged or shared with other users of the app.
+    logged or shared with other users of the app. A malformed key is refused (nothing
+    is sent) instead of silently falling back to the class key.
     """
     with st.expander("🔑 Use your own Anthropic API key (optional)"):
         st.text_input("API key", type="password", key="user_api_key", placeholder="sk-ant-...",
                       help="Leave empty to use the class key. Yours is kept only for this browser session.")
         st.caption("Get a key at console.anthropic.com → API Keys. Each question costs about one or two cents.")
-    key = st.session_state.get("user_api_key", "").strip()
-    if key and not key.startswith("sk-ant-"):
-        st.warning("That does not look like an Anthropic key (they start with sk-ant-). Using the class key.")
-        return None
-    return key or None
+    key, problem = check_key(st.session_state.get("user_api_key", ""))
+    if problem:
+        st.error(f"{problem} Nothing is sent to Claude until you fix it or clear the box.")
+    return key, problem
 
 
 @st.cache_resource
 def collection():
     return load_collection()
+
+
+@st.cache_data(show_spinner=False)
+def cached_retrieve(question, k, version):
+    """retrieve() for the page's fixed questions, kept per index version, so an unrelated
+    click does not repeat the search. version changes whenever the index is rebuilt."""
+    return retrieve(collection(), question, k)
+
+
+def show_check(answer, n_sent):
+    """The citation check under an answer: green if the numbers are in range, amber if not."""
+    ok, message = check_citations(answer, n_sent)
+    (st.success if ok else st.warning)(f"Citation check: {message}")
 
 
 @st.cache_data
@@ -88,7 +102,8 @@ docs["chunks"] = docs["document"].map(chunks["document"].value_counts())
 st.title("Ask the product guides")
 st.caption(f"**{len(chunks)} chunks** from {len(docs)} product guides · retrieval-augmented generation (RAG): "
            "Claude answers only from the passages it is given.")
-API_KEY = key_box()
+API_KEY, KEY_PROBLEM = key_box()
+VERSION = index_version(collection())
 
 ask_tab, why_tab, docs_tab, how_tab, code_tab_ = st.tabs(
     ["💬 Ask the guides", "💡 Why RAG?", "📚 The documents", "⚙️ How it works", "🧱 The code"]
@@ -97,34 +112,42 @@ ask_tab, why_tab, docs_tab, how_tab, code_tab_ = st.tabs(
 # ----------------------------------------------------------------- Ask
 with ask_tab:
     with st.container(border=True):
-        question = st.text_input("Your question", placeholder="What hearing health features do the AirPods Pro have?")
+        question = st.text_input("Your question", placeholder="What hearing health features do the AirPods Pro have?",
+                                 max_chars=MAX_QUESTION_CHARS)
         c1, c2, c3 = st.columns([2, 2, 1], vertical_alignment="bottom")
         use_rag = c1.toggle("Use retrieval (RAG)", value=True)
         k = c2.slider("Passages to retrieve (k)", 1, 8, 4, disabled=not use_rag)
         asked = c3.button("Ask", type="primary", use_container_width=True)
 
-    if asked and question.strip():
+    if asked and (problem := KEY_PROBLEM or check_question(question)):
+        st.error(problem)
+    elif asked:
         if use_rag:
             passages = retrieve(collection(), question, k)
             with st.spinner("Claude is reading the passages..."):
-                answer = answer_with_rag(question, passages, API_KEY)
+                answer, problem = answer_with_rag(question, passages, API_KEY)
             left, right = st.columns([3, 2], gap="large")
             with left.container(border=True):
                 st.subheader("Answer")
-                st.markdown(answer)
-                ok, message = check_citations(answer, k)
-                (st.success if ok else st.warning)(f"Citation check: {message}")
+                if problem:  # an error or a refusal: no answer, so nothing to check
+                    st.error(problem)
+                else:
+                    st.markdown(answer)
+                    show_check(answer, len(passages))
             with right.container(border=True):
                 st.subheader("Retrieved passages")
                 st.caption("Smaller distance = closer in meaning to the question.")
                 show_passages(passages)
         else:
             with st.spinner("Claude is answering from memory..."):
-                answer = answer_without_rag(question, API_KEY)
+                answer, problem = answer_without_rag(question, API_KEY)
             with st.container(border=True):
                 st.subheader("Answer (no retrieval)")
-                st.warning("No passages were used: this answer comes only from the model's training data.")
-                st.markdown(answer)
+                if problem:
+                    st.error(problem)
+                else:
+                    st.warning("No passages were used: this answer comes only from the model's training data.")
+                    st.markdown(answer)
 
 # ----------------------------------------------------------------- Why RAG?
 with why_tab:
@@ -136,7 +159,8 @@ with why_tab:
     )
     cards = [
         ("📄 Grounded", "Answers come from your own documents, which can be private and up to date."),
-        ("🔗 Checkable", "Every claim points to a numbered passage you can open and read."),
+        ("🔗 Checkable", "The answer cites numbered passages you can open and read. The app checks only "
+                         "that the numbers are in range; whether a claim matches its passage is for you to read."),
         ("🛑 Honest gaps", "When the documents are silent, it says so instead of guessing."),
     ]
     for col, (title, text) in zip(st.columns(3), cards):
@@ -154,22 +178,33 @@ with why_tab:
                 with left:
                     st.info(f"**What to notice:** {ex['notice']}")
                 with right:
-                    passages = retrieve(collection(), ex["question"], 8)
+                    passages = cached_retrieve(ex["question"], 8, VERSION)
                     top = pd.DataFrame(passages)[["rank", "source", "section", "distance"]]
                     top["used (k = 4)"] = np.where(top["rank"] <= ex["k"], "✓", "")
                     st.caption("What retrieval finds (top 8; the app sends the first 4 to Claude):")
                     st.dataframe(top.round({"distance": 2}), hide_index=True, height=200)
                 if st.button("Compare live: with and without retrieval", key=f"live-{g}-{e}"):
-                    a, b = st.columns(2, gap="large")
-                    with st.spinner("Asking Claude twice..."):
-                        with_rag = answer_with_rag(ex["question"], passages[: ex["k"]], API_KEY)
-                        without = answer_without_rag(ex["question"], API_KEY)
-                    with a.container(border=True):
-                        st.markdown("**With retrieval (RAG)**")
-                        st.markdown(with_rag)
-                    with b.container(border=True):
-                        st.markdown("**Without retrieval (model memory only)**")
-                        st.markdown(without)
+                    if KEY_PROBLEM:
+                        st.error(KEY_PROBLEM)
+                    else:
+                        sent = passages[: ex["k"]]
+                        a, b = st.columns(2, gap="large")
+                        with st.spinner("Asking Claude twice..."):
+                            with_rag, problem_rag = answer_with_rag(ex["question"], sent, API_KEY)
+                            without, problem_plain = answer_without_rag(ex["question"], API_KEY)
+                        with a.container(border=True):
+                            st.markdown("**With retrieval (RAG)**")
+                            if problem_rag:
+                                st.error(problem_rag)
+                            else:
+                                st.markdown(with_rag)
+                                show_check(with_rag, len(sent))
+                        with b.container(border=True):
+                            st.markdown("**Without retrieval (model memory only)**")
+                            if problem_plain:
+                                st.error(problem_plain)
+                            else:
+                                st.markdown(without)
 
 # ----------------------------------------------------------------- The documents
 with docs_tab:
@@ -207,7 +242,8 @@ with docs_tab:
     st.caption("Each dot is one chunk. Its 384 numbers are squashed to 2 for this picture, so chunks with "
                "similar meaning land near each other. Type a question to see where it lands: retrieval picks "
                "the chunks nearest to it (measured on all 384 numbers, not this flat picture).")
-    probe = st.text_input("Place a question on the map", value="My earbuds die too fast. What can I do?")
+    probe = st.text_input("Place a question on the map", value="My earbuds die too fast. What can I do?",
+                          max_chars=MAX_QUESTION_CHARS)
     points = alt.Chart(chunks).mark_circle(size=70, opacity=0.75).encode(
         x=alt.X("x", axis=None), y=alt.Y("y", axis=None),
         color=alt.Color("document", legend=alt.Legend(orient="bottom")),
@@ -218,8 +254,9 @@ with docs_tab:
         _, place = map_2d(embeddings)
         vec = collection()._embedding_function([probe])[0]
         qx, qy = place(vec)
-        nearest = {p["section"] + p["source"] for p in retrieve(collection(), probe, 4)}
-        near = chunks[(chunks["section"] + chunks["document"]).isin(nearest)]
+        # Circle exactly the chunks retrieval returns (by chunk id: two chunks can share a section).
+        nearest = {p["chunk_id"] for p in cached_retrieve(probe, 4, VERSION)}
+        near = chunks[chunks["chunk_id"].isin(nearest)]
         layers.append(alt.Chart(near).mark_circle(size=260, fill=None, stroke="black", strokeWidth=2)
                       .encode(x="x", y="y"))
         layers.append(alt.Chart(pd.DataFrame({"x": [qx], "y": [qy], "label": ["your question"]}))
@@ -249,10 +286,11 @@ with how_tab:
         st.code(SYSTEM_PLAIN, language="text", wrap_lines=True)
 
     st.subheader("Try retrieval on its own (no Claude call)")
-    q = st.text_input("Question", value="Is my phone protected if I drop it in the pool?", key="probe2")
+    q = st.text_input("Question", value="Is my phone protected if I drop it in the pool?", key="probe2",
+                      max_chars=MAX_QUESTION_CHARS)
     kk = st.slider("k", 1, 8, 4, key="k2")
     if q.strip():
-        passages = retrieve(collection(), q, kk)
+        passages = cached_retrieve(q, kk, VERSION)
         left, right = st.columns([2, 3], gap="large")
         with left:
             st.markdown("**Step 1: the passages retrieval picks**")
@@ -284,4 +322,4 @@ with how_tab:
 
 # ----------------------------------------------------------------- The code
 with code_tab_:
-    code_tab.render(collection(), API_KEY)
+    code_tab.render(collection(), API_KEY, KEY_PROBLEM)
