@@ -1,3 +1,5 @@
+# 2026-12-04: helper modules changed. Editing this file makes Streamlit Cloud reinstall and restart
+# the app, which reloads common.py and rag_core.py (a plain push only reruns app.py).
 streamlit>=1.50
 anthropic>=1.15
 chromadb>=1.5
